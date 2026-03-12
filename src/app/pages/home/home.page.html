@@ -1,0 +1,173 @@
+<ion-content class="lavender-content" [scrollY]="true" [fullscreen]="false" [forceOverscroll]="true">
+
+  <div class="lavender-container">
+    
+    
+    <div class="welcome-section">
+      <div class="welcome-content">
+        <div class="welcome-icon">
+          <img src="assets/ALALA_logo.png" alt="ALALA logo" class="logo-image" />
+        </div>
+        <div class="welcome-text">
+          <h1>Welcome to ALALA!</h1>
+          <p>Your magical memory companion</p>
+        </div>
+        <ion-button routerLink="/settings" class="settings-btn" fill="clear" *ngIf="!isPatientMode" aria-label="Settings">
+          <ion-icon name="settings-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+    <div class="cute-card progress-card" *ngIf="!isPatientMode">
+      <div class="card-header" (click)="toggleProgressDropdown()">
+        <div class="header-content">
+          <div class="header-icon">
+            <ion-icon name="analytics-outline"></ion-icon>
+          </div>
+          <div class="header-text">
+            <h2>Today's Progress</h2>
+            <p>Your amazing achievements!</p>
+          </div>
+        </div>
+        <div class="expand-icon">
+          <ion-icon [name]="isProgressExpanded ? 'chevron-up' : 'chevron-down'"></ion-icon>
+        </div>
+      </div>
+      
+      <div class="progress-content" *ngIf="isProgressExpanded">
+        <div class="stats-container" style="display: flex; flex-direction: row; gap: 8px; margin-bottom: 16px;">
+          <div class="stat-card accuracy-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 100px; padding: 12px 8px; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 14px; border: 2px solid rgba(121, 68, 148, 0.1);">
+            <div class="stat-icon" style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; background: linear-gradient(135deg, #10b981, #34d399); box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+              <ion-icon name="checkmark-circle-outline" style="font-size: 18px; color: white;"></ion-icon>
+            </div>
+            <div class="stat-content" style="text-align: center;">
+              <span class="stat-number" style="display: block; font-size: 16px; font-weight: 700; color: #2d1b69;">{{ todayStats.accuracy }}%</span>
+              <span class="stat-label" style="display: block; font-size: 11px; color: #6b7280; font-weight: 500;">Accuracy</span>
+            </div>
+          </div>
+          
+          <div class="stat-card cards-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 100px; padding: 12px 8px; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 14px; border: 2px solid rgba(121, 68, 148, 0.1);">
+            <div class="stat-icon" style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; background: linear-gradient(135deg, #794494, #9b6db0); box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+              <ion-icon name="library-outline" style="font-size: 18px; color: white;"></ion-icon>
+            </div>
+            <div class="stat-content" style="text-align: center;">
+              <span class="stat-number" style="display: block; font-size: 16px; font-weight: 700; color: #2d1b69;">{{ todayStats.cardsToday }}</span>
+              <span class="stat-label" style="display: block; font-size: 11px; color: #6b7280; font-weight: 500;">Cards</span>
+            </div>
+          </div>
+          
+          <div class="stat-card time-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 100px; padding: 12px 8px; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 14px; border: 2px solid rgba(121, 68, 148, 0.1);">
+            <div class="stat-icon" style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; background: linear-gradient(135deg, #f59e0b, #fbbf24); box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+              <ion-icon name="time-outline" style="font-size: 18px; color: white;"></ion-icon>
+            </div>
+            <div class="stat-content" style="text-align: center;">
+              <span class="stat-number" style="display: block; font-size: 16px; font-weight: 700; color: #2d1b69;">{{ todayStats.avgTime }}s</span>
+              <span class="stat-label" style="display: block; font-size: 11px; color: #6b7280; font-weight: 500;">Avg Time</span>
+            </div>
+          </div>
+        </div>
+        
+        <ion-button 
+          expand="block" 
+          fill="outline" 
+          class="cute-button"
+          routerLink="/progress">
+          <ion-icon slot="start" name="analytics-outline"></ion-icon>
+          View Full Report 
+        </ion-button>
+      </div>
+    </div>
+    
+    <div class="main-actions">
+      <div class="action-card primary-action" routerLink="/brain-games">
+        <div class="card-glow"></div>
+        <div class="action-icon">
+          <ion-icon name="game-controller-outline"></ion-icon>
+        </div>
+        <div class="action-text">
+          <h2>Play Brain Games</h2>
+          <p>Train your memory with fun exercises</p>
+        </div>
+      </div>
+
+      <div class="action-grid">
+        <div class="action-card memory-action" routerLink="/memory-categories">
+          <div class="action-icon">
+            <ion-icon name="albums-outline"></ion-icon>
+          </div>
+          <div class="action-text">
+            <h3>Memory Cards</h3>
+            <p>People, Places, Objects</p>
+          </div>
+        </div>
+
+        <div class="action-card media-action" routerLink="/media-albums">
+          <div class="action-icon">
+            <ion-icon name="images-outline"></ion-icon>
+          </div>
+          <div class="action-text">
+            <h3>Media Albums</h3>
+            <p>Photos & Videos</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    
+
+  </div>
+</ion-content>
+
+
+<div class="caregiver-bottom-nav" *ngIf="!isPatientMode">
+  <div class="nav-container">
+    
+    <div class="nav-item active" routerLink="/home">
+      <div class="nav-icon home-icon">
+        <ion-icon name="home"></ion-icon>
+      </div>
+      <span class="nav-label">Home</span>
+    </div>
+    
+    <div class="nav-item" routerLink="/progress">
+      <div class="nav-icon progress-icon">
+        <ion-icon name="trending-up-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Progress</span>
+    </div>
+    
+    <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
+      <div class="nav-icon caregiver-icon">
+        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
+      </div>
+      <span class="nav-label">Caregiver</span>
+    </div>
+    
+    <div class="nav-item" routerLink="/profile">
+      <div class="nav-icon">
+        <ion-icon name="person-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Profile</span>
+    </div>
+
+    <div class="nav-item" routerLink="/patients-dashboard">
+      <div class="nav-icon">
+        <ion-icon name="people-outline"></ion-icon>
+      </div>
+      <span class="nav-label">Patients</span>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="patient-bottom-nav" *ngIf="isPatientMode">
+  <div class="nav-container">
+    <div class="nav-item caregiver-mode" (click)="onPatientModeToggle()">
+      <div class="nav-icon caregiver-icon">
+        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'"></ion-icon>
+      </div>
+      <span class="nav-label">Caregiver</span>
+    </div>
+  </div>
+</div>

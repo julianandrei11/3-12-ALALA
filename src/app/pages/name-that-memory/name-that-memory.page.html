@@ -1,0 +1,185 @@
+<ion-content class="game-home-screen" [fullscreen]="true" [scrollY]="true">
+  
+  <div class="lavender-container">
+    <div class="welcome-section">
+      <div class="welcome-content">
+        <ion-buttons slot="start">
+          <ion-button class="back-btn" fill="clear" (click)="goBack()">
+            <ion-icon name="arrow-back-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+        <div class="welcome-icon">
+          <ion-icon name="bulb-outline"></ion-icon>
+        </div>
+        <div class="welcome-text">
+          <h1>Name That Memory</h1>
+          <p>Test your memory recognition skills</p>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+  
+  
+  <div class="progress-container" *ngIf="totalQuestions > 0 && !isCategoryPickerOpen">
+    <div class="progress-bar" role="progressbar" [attr.aria-valuenow]="progressPct" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-fill" [style.width.%]="progressPct"></div>
+    </div>
+  </div>
+
+  
+  <div *ngIf="gameCards.length === 0 && !isCategoryPickerOpen" class="empty-state">
+    <ion-icon class="empty-icon" name="bulb-outline"></ion-icon>
+    <h2 class="empty-title">No Cards yet</h2>
+    <p class="empty-subtitle">Tap the + to add a memory.</p>
+    <ion-button class="empty-btn" (click)="goToAddFlashcard()">
+      <ion-icon name="add" slot="start"></ion-icon>
+      Add Photo
+    </ion-button>
+  </div>
+
+  
+  <div *ngIf="gameCards.length > 0 && !isCategoryPickerOpen" class="game-container">
+    <div class="focus-banner" aria-hidden="true">
+      Tap the correct name
+    </div>
+
+    <div class="question-card-wrapper" *ngIf="currentCard">
+      <div class="question-card">
+        <div class="image-container">
+          <div class="image-frame">
+            <img [src]="imgSrc(currentCard)" [alt]="currentCard.label || 'Memory image'" />
+          </div>
+        </div>
+        
+        <div class="question-text">
+          <h2 class="prompt-text">Who is this?</h2>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="options-container" *ngIf="!showResult && currentCard && !showGameComplete">
+      <div class="options-grid">
+        <button
+          *ngFor="let name of options; let i = index"
+          type="button"
+          class="option-button"
+          (click)="selectAnswer(name)"
+          [attr.aria-label]="'Answer: ' + name">
+          <span class="option-text">{{ name }}</span>
+          <ion-icon class="option-caret" aria-hidden="true"></ion-icon>
+        </button>
+
+        <button
+          type="button"
+          class="option-button skip-card"
+          (click)="skipCurrent()"
+          aria-label="Skip this card">
+          <div class="skip-content">
+            <ion-icon name="play-skip-forward-outline" class="skip-icon" aria-hidden="true"></ion-icon>
+            <span class="skip-text">Skip Card</span>
+          </div>
+        </button>
+
+      
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+
+<div *ngIf="isCategoryPickerOpen" class="picker-overlay" role="dialog" aria-modal="true" (click)="dismissPickerToBrainGames()">
+  <div class="picker-modal" tabindex="-1" (click)="$event.stopPropagation()">
+    <button class="picker-close" type="button" aria-label="Close" (click)="dismissPickerToBrainGames()">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+    <div class="picker-stack">
+      <div class="picker-card builtin-card people-card" (click)="chooseBuiltin('people')">
+        <div class="picker-icon">
+          <ion-icon name="people-outline"></ion-icon>
+        </div>
+        <div class="picker-text">
+          <h3>People</h3>
+          <p>{{ counts.people || 0 }} cards</p>
+        </div>
+      </div>
+
+      <div class="picker-card builtin-card places-card" (click)="chooseBuiltin('places')">
+        <div class="picker-icon">
+          <ion-icon name="location-outline"></ion-icon>
+        </div>
+        <div class="picker-text">
+          <h3>Places</h3>
+          <p>{{ counts.places || 0 }} cards</p>
+        </div>
+      </div>
+
+      <div class="picker-card builtin-card objects-card" (click)="chooseBuiltin('objects')">
+        <div class="picker-icon">
+          <ion-icon name="cube-outline"></ion-icon>
+        </div>
+        <div class="picker-text">
+          <h3>Objects</h3>
+          <p>{{ counts.objects || 0 }} cards</p>
+        </div>
+      </div>
+
+      <ng-container *ngIf="userCategories?.length">
+        <div class="picker-divider-text">
+          More categories
+        </div>
+
+        <div
+          class="picker-card custom-card"
+          *ngFor="let c of userCategories"
+          (click)="chooseCustom(c.id)"
+          [attr.data-id]="c.id">
+          <div class="picker-icon">
+            <ion-icon [name]="getCategoryIcon(c)"></ion-icon>
+          </div>
+          <div class="picker-text">
+            <h3>{{ c.name }}</h3>
+            <p>{{ (counts.custom[c.id] || 0) }} cards</p>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showResult" class="result-overlay" role="dialog" aria-modal="true">
+  <div class="result-modal result-modal--light">
+    <div class="result-icon" [class.correct]="isCorrect">
+      <span *ngIf="isCorrect"></span>
+      <span *ngIf="!isCorrect"></span>
+    </div>
+
+    <h2 *ngIf="isCorrect" class="result-title">You recognized that perfectly!</h2>
+    <h2 *ngIf="!isCorrect" class="result-title">That was a good try!</h2>
+
+    <p class="correct-answer">
+      Answer: <strong>{{ currentCard?.label }}</strong>
+    </p>
+
+    <ion-button expand="block" class="btn-grad-purple" (click)="continueGame()">
+      Continue
+    </ion-button>
+  </div>
+</div>
+
+
+<div *ngIf="showGameComplete" class="result-overlay" role="dialog" aria-modal="true">
+  <div class="result-modal result-modal--light">
+    <div class="result-medallion result-medallion--light">
+      <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+    </div>
+    <h2 class="result-title">Great work!</h2>
+    <p class="encouragement">Would you like to try another round?</p>
+    <div class="game-actions">
+      <ion-button expand="block" class="btn-grad-purple" (click)="playAgain()">Play again</ion-button>
+      <ion-button expand="block" class="btn-grad-pink" (click)="finishGame()">Exit</ion-button>
+    </div>
+  </div>
+</div>
